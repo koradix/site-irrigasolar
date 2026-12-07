@@ -207,6 +207,22 @@ export function HomeProdutor() {
     <>
       <Abertura />
 
+      <section aria-label="Parceria com a WEG" className="border-b-4 border-cta bg-paper py-7">
+        <div className={cn(wrap, 'flex flex-wrap items-center gap-x-8 gap-y-4')}>
+          {/* Logo oficial da WEG, sem redesenho; exibida pequena porque o arquivo fornecido tem 101×71 px. */}
+          <Image src="/assets/img/logo-weg.png" alt="WEG" width={101} height={71} className="h-[56px] w-auto" />
+          <div className="min-w-0 flex-1 basis-[320px]">
+            <p className="font-display text-3xl leading-[1.12] text-forest md:text-4xl">
+              Mais de 10 anos de parceria com a WEG
+            </p>
+            <p className="mt-1 text-lg md:text-xl">Inversor CFW500, kits solares e baterias WEG nos projetos da Irriga.</p>
+          </div>
+          <Link href="/#irrigabox" className="text-xl font-extrabold text-graphite underline underline-offset-4">
+            Conheça a IrrigaBox →
+          </Link>
+        </div>
+      </section>
+
       <section id="bomba" className="scroll-mt-20 bg-paper py-20 md:py-[88px]">
         <div className={cn(wrap, 'grid items-center gap-12 md:grid-cols-2')}>
           <div className="relative h-[300px] overflow-hidden rounded-lg md:h-[420px]">
@@ -330,6 +346,7 @@ export function HomeProdutor() {
               Proteção, comando e montagem dos equipamentos elétricos num quadro só, pronto pro campo. Todo projeto de
               bombeamento da Irriga sai com IrrigaBox.
             </p>
+            <p className={body}>Por dentro vai o inversor WEG CFW500, que comanda a bomba.</p>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="rounded-lg bg-forest px-6 py-5">
                 <div className="font-display text-[56px] leading-none text-cta">18 meses</div>
