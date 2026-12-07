@@ -109,11 +109,13 @@ h4 {
   clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 50%, calc(100% - 40px) 100%, 0 100%);
 }
 .grifo {
+  /* inline-block: o grifo nunca quebra no meio nem cobre a linha de cima;
+     se não couber ao lado, desce inteiro para a linha seguinte. */
+  display: inline-block;
   background: var(--color-cta);
   color: var(--color-graphite);
-  padding: 0 0.18em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  padding: 0.04em 0.18em 0;
+  margin-top: 0.1em;
 }
 
 /* Foco visível consistente em todo o site (WCAG 2.2 AA). */
