@@ -1,3 +1,5 @@
+> Atualização de 07/12/2026: a direção abaixo (verde, areia, cobre) foi substituída por decisão do proprietário. Vale o que está em `AGENTS.md`: marrom, amarelo, Anton e Manrope, mesma linha do Instagram. O texto abaixo fica como histórico.
+
 # Direção visual vigente
 
 Objetivo: transmitir capacidade de engenharia, experiência no campo e confiança para projetos de maior valor no agronegócio.

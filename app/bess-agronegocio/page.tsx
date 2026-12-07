@@ -54,7 +54,7 @@ export default function BessPage() {
         eyebrow="BESS para o Agro"
         title="Armazenamento de energia para operações que não podem parar."
         subtitle="BESS (Battery Energy Storage System) integra baterias, solar, rede e gerador para proteger cargas críticas, reduzir exposição a falhas de energia e dar mais previsibilidade à operação."
-        primaryCta={{ label: 'Falar com a engenharia', href: CTA_WHATSAPP, external: true }}
+        primaryCta={{ label: 'Chame o Engenheiro!', href: CTA_WHATSAPP, external: true }}
         secondaryCta={{ label: 'Ver aplicações no agro', href: '#aplicacoes' }}
         imageSrc="/assets/visuals/bess-silos-agro.webp"
         imageAlt="Visual conceitual de sistema BESS integrado a silos e geração solar no agronegócio"

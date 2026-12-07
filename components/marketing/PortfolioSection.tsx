@@ -42,7 +42,7 @@ export function PortfolioSection() {
             </p>
             <div className="mt-6">
               <LinkButton href={wa} variant="primary" external>
-                Falar com a engenharia
+                Chame o Engenheiro!
               </LinkButton>
             </div>
           </div>

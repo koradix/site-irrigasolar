@@ -3,16 +3,22 @@
 @tailwind utilities;
 
 .home-carousel-shade {
-  background: linear-gradient(90deg,rgba(13,32,23,.83) 0%,rgba(18,38,27,.65) 30%,rgba(18,38,27,.18) 63%,rgba(18,38,27,.03) 100%),linear-gradient(0deg,rgba(13,32,23,.65),transparent 26%);
+  background: linear-gradient(90deg,rgba(43,26,21,.78) 0%,rgba(43,26,21,.45) 42%,rgba(43,26,21,0) 70%);
 }
 .home-carousel .bg-paper\/95 { background-color: rgba(252,251,247,.95); }
 .home-carousel .bg-paper\/90 { background-color: rgba(252,251,247,.90); }
 header.bg-paper\/95 { background-color: rgba(252,251,247,.95); }
 @media (max-width:767px) {
-  .home-carousel-shade { background:linear-gradient(90deg,#10271dcf,#10271d55),linear-gradient(0deg,#10271d99,transparent 40%); }
+  .home-carousel-shade { background:linear-gradient(90deg,#2b1a15c7,#2b1a1566),linear-gradient(0deg,#2b1a1599,transparent 45%); }
 }
 
 :root {
+  /* Paleta de 07/12/2026 (decisão do proprietário): marrom #4A2E26, marrom-escuro
+     #2B1A15, amarelo #F8C028 e branco, a mesma do Instagram. Os nomes dos tokens
+     (forest, copper, paper...) foram mantidos para não reescrever as páginas internas;
+     os valores é que mudaram. Contraste: branco sobre marrom 12,3:1; marrom-escuro
+     sobre amarelo 10,6:1. O amarelo nunca é cor de texto sobre branco.
+     Texto histórico da paleta anterior (verde), mantido só como registro: */
   /* Paleta premium — engenharia aplicada ao agronegócio (ver PROMPT-REESTRUTURACAO-SITE-IRRIGASOLAR.md).
      Contraste checado para WCAG AA:
      - graphite (#18201C) sobre paper (#FCFBF7): ~15.5:1 — texto corrido ok.
@@ -23,23 +29,23 @@ header.bg-paper\/95 { background-color: rgba(252,251,247,.95); }
        sublinhado) — nunca como cor de texto corrido.
      - CTA (#E6C44A) é o amarelo aprovado para ações principais de conversão,
        sempre com texto graphite. */
-  --color-forest: #10271d;
-  --color-forest-light: #244c3a;
-  --color-sand: #f3efe6;
-  --color-paper: #fcfbf7;
-  --color-graphite: #18201c;
-  --color-copper: #b97832;
-  --color-solar: #e4ad32;
-  --color-cta: #e6c44a;
-  --color-cta-hover: #f1d66a;
-  --color-rule: #ddd6c6;
+  --color-forest: #4a2e26;
+  --color-forest-light: #5e3b31;
+  --color-sand: #f1e9e4;
+  --color-paper: #ffffff;
+  --color-graphite: #2b1a15;
+  --color-copper: #f8c028;
+  --color-solar: #f8c028;
+  --color-cta: #f8c028;
+  --color-cta-hover: #ffd24d;
+  --color-rule: #e2d6d0;
 
   /* Variantes de texto do cobre: --color-copper (#B97832) só atinge ~3.2:1
      de contraste em texto pequeno — reservado para bordas, ícones, textos
      grandes/bold. Para rótulos pequenos (Eyebrow, dt, cabeçalhos de rodapé)
      usar estas variantes, que passam AA (>=4.5:1) no fundo correspondente. */
-  --color-copper-text: #8a5a22; /* sobre paper/sand — contraste ~5.6:1 */
-  --color-copper-text-inverse: #c68540; /* sobre forest — contraste ~5.1:1 */
+  --color-copper-text: #6b4a2a; /* sobre paper/sand — contraste ~5.6:1 */
+  --color-copper-text-inverse: #f8c028; /* sobre forest — contraste ~5.1:1 */
 
   /* Tokens legados — exclusivos do fluxo /loja e /obrigado (ver tailwind.config.ts). */
   --legacy-ink-deep: #0f1a12;
@@ -81,17 +87,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Títulos: Anton (estilo Impact), caixa alta. A fonte só tem um peso, então
+   o peso é fixado em 400 para o navegador não simular negrito. */
 h1,
 h2,
 h3,
+.font-display {
+  font-family: var(--font-archivo), Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+  font-synthesis: none;
+}
 h4 {
-  font-family: var(--font-archivo), 'Arial Narrow', sans-serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-weight: 800;
+}
+
+/* Faixa amarela em forma de seta e grifo amarelo (padrão de 07/12/2026). */
+.seta {
+  clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 50%, calc(100% - 40px) 100%, 0 100%);
+}
+.grifo {
+  background: var(--color-cta);
+  color: var(--color-graphite);
+  padding: 0 0.18em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* Foco visível consistente em todo o site (WCAG 2.2 AA). */
 :focus-visible {
-  outline: 2px solid var(--color-copper);
+  outline: 2px solid #1f5fa8;
   outline-offset: 2px;
   border-radius: 2px;
 }
