@@ -326,11 +326,11 @@ export function faqForPage(page: FaqItem['pages'][number]): FaqItem[] {
 // ============================================================
 
 export const primaryNav: NavItem[] = [
-  { label: 'Soluções', href: '/#solucoes' },
-  { label: 'BESS para o Agro', href: '/bess-agronegocio' },
-  { label: 'Irrigação Solar Off-grid', href: '/irrigacao-solar-off-grid' },
-  { label: 'Projetos', href: '/projetos' },
-  { label: 'Engenharia', href: '/engenharia' },
+  { label: 'Bomba sem rede', href: '/irrigacao-solar-off-grid' },
+  { label: 'Bateria na fazenda', href: '/bess-agronegocio' },
+  { label: 'Obras', href: '/projetos' },
+  { label: 'IrrigaBox', href: '/#irrigabox' },
+  { label: 'Dúvidas', href: '/#duvidas' },
   { label: 'Sobre', href: '/sobre' },
 ];
 

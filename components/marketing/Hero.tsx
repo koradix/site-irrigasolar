@@ -16,7 +16,6 @@ interface HeroProps {
 }
 
 export function Hero({
-  eyebrow,
   title,
   subtitle,
   primaryCta,
@@ -39,7 +38,7 @@ export function Hero({
       )}
       <div
         aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,25,17,0.98)_0%,rgba(8,25,17,0.92)_38%,rgba(8,25,17,0.50)_68%,rgba(8,25,17,0.16)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(43,26,21,0.80)_0%,rgba(43,26,21,0.55)_40%,rgba(43,26,21,0.15)_70%,rgba(43,26,21,0)_100%)]"
       />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-forest/55 via-transparent to-forest/15" />
       <div
@@ -53,9 +52,6 @@ export function Hero({
       />
       <div className="relative mx-auto flex min-h-[620px] max-w-content items-center px-5 py-24 md:min-h-[700px] md:px-8 lg:px-12">
         <div className="max-w-2xl">
-          {eyebrow && (
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-copper-text-inverse">{eyebrow}</p>
-          )}
           <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
             {title}
           </h1>

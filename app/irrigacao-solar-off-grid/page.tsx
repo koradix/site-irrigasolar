@@ -81,7 +81,7 @@ export default function OffGridPage() {
         eyebrow="Irrigação Solar Off-grid"
         title="Bombeamento solar para captar água sem depender da rede."
         subtitle="Para propriedades sem rede confiável, o bombeamento solar aproveita a energia do sol para levar água a um reservatório — a própria reservação já funciona como estratégia de autonomia da operação."
-        primaryCta={{ label: 'Falar com a engenharia', href: CTA_WHATSAPP, external: true }}
+        primaryCta={{ label: 'Chame o Engenheiro!', href: CTA_WHATSAPP, external: true }}
         secondaryCta={{ label: 'Ver tipos de sistema', href: '#sistemas' }}
         imageSrc="/assets/visuals/irrigacao-solar-offgrid.webp"
         imageAlt="Visual conceitual de bombeamento solar off-grid com reservatório e pivô de irrigação"

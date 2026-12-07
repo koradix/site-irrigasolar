@@ -1,4 +1,3 @@
-import { cn } from '@/lib/cn';
 import type { HTMLAttributes } from 'react';
 
 interface EyebrowProps extends HTMLAttributes<HTMLSpanElement> {
@@ -7,17 +6,12 @@ interface EyebrowProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Rótulo pequeno em versalete usado acima de títulos de seção. */
-export function Eyebrow({ className, inverted = false, children, ...props }: EyebrowProps) {
-  return (
-    <span
-      className={cn(
-        'inline-block font-sans text-xs font-semibold uppercase tracking-[0.2em]',
-        inverted ? 'text-copper-text-inverse' : 'text-copper-text',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </span>
-  );
+/**
+ * Decisão do proprietário em 07/12/2026: o site não usa rótulos pequenos em
+ * caixa alta ("IRRIGASOLAR ENGENHARIA", "SOLUÇÕES" etc.). O componente foi
+ * mantido para não reescrever as páginas internas, mas não desenha nada.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Eyebrow(_props: EyebrowProps) {
+  return null;
 }

@@ -11,24 +11,23 @@ export function Footer() {
   );
 
   return (
-    <footer className="bg-forest text-paper">
+    <footer className="bg-graphite text-paper">
       <div className="mx-auto max-w-content px-5 py-16 md:px-8 md:py-20 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-4 lg:gap-8">
           <div className="lg:col-span-1 space-y-4">
             <Logo />
-            <p className="text-sand/70 text-sm leading-relaxed max-w-xs">
-              Engenharia de energia para operações críticas do agronegócio: armazenamento em
-              baterias, solar e irrigação off-grid.
+            <p className="font-display text-3xl leading-[1.12] text-paper max-w-xs">
+              Água e energia <span className="text-cta">para o homem do campo</span>
             </p>
             {company.regionsServed.length > 0 && (
-              <p className="text-sand/50 text-xs uppercase tracking-wider">
+              <p className="text-sand/70 text-sm">
                 Atendimento: {company.regionsServed.join(', ')}
               </p>
             )}
           </div>
 
           <nav aria-label="Mapa do site" className="space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-copper-text-inverse">
+            <p className="text-base font-extrabold text-cta">
               Navegação
             </p>
             <ul className="space-y-2.5">
@@ -48,7 +47,7 @@ export function Footer() {
           </nav>
 
           <div className="space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-copper-text-inverse">
+            <p className="text-base font-extrabold text-cta">
               Institucional
             </p>
             <ul className="space-y-2.5 text-sm">
@@ -100,16 +99,16 @@ export function Footer() {
           </div>
 
           <div className="space-y-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-copper-text-inverse">
-              Fale com a engenharia
+            <p className="text-base font-extrabold text-cta">
+              Fale com o engenheiro
             </p>
             <a
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#25D366] px-5 py-3 text-sm font-semibold text-forest hover:brightness-95 transition-[filter]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-cta px-5 py-3 text-base font-extrabold text-graphite hover:bg-cta-hover transition-colors"
             >
-              Conversar no WhatsApp
+              Chame o Engenheiro!
             </a>
             <ul className="space-y-2 pt-2 text-sm">
               <li>

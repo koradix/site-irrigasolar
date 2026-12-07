@@ -46,7 +46,7 @@ export default function ProjetosPage() {
                 diretamente com a engenharia sobre a sua operação.
               </p>
               <div className="mt-6">
-                <LinkButton href={CTA_WHATSAPP} external>Falar com a engenharia</LinkButton>
+                <LinkButton href={CTA_WHATSAPP} external>Chame o Engenheiro!</LinkButton>
               </div>
             </div>
           )}

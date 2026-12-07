@@ -40,7 +40,7 @@ export function ApplicationPageTemplate({ content }: { content: ApplicationPageC
         eyebrow={content.eyebrow}
         title={content.title}
         subtitle={content.subtitle}
-        primaryCta={{ label: 'Falar com a engenharia', href: CTA_WHATSAPP, external: true }}
+        primaryCta={{ label: 'Chame o Engenheiro!', href: CTA_WHATSAPP, external: true }}
         imageSrc={content.heroImage}
         imageAlt={content.heroImageAlt}
       />

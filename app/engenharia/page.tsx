@@ -28,7 +28,7 @@ export default function EngenhariaPage() {
         eyebrow="Engenharia"
         title="Projeto sob medida, da captação de dados à operação em campo."
         subtitle="Cada projeto — BESS, off-grid ou irrigação — segue o mesmo método: entender a operação real antes de especificar qualquer equipamento."
-        primaryCta={{ label: 'Falar com a engenharia', href: CTA_WHATSAPP, external: true }}
+        primaryCta={{ label: 'Chame o Engenheiro!', href: CTA_WHATSAPP, external: true }}
         imageSrc="/assets/portfolio/gustavo-marshesan/equipe-limpa.webp"
         imageAlt="Acompanhamento em campo com a farda da Irrigasolar junto aos módulos solares"
       />

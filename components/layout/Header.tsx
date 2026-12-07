@@ -55,7 +55,7 @@ export function Header() {
       className={cn(
         'z-50 transition-colors duration-300',
         overHero
-          ? 'absolute inset-x-0 top-0 bg-gradient-to-b from-forest/55 via-forest/15 to-transparent'
+          ? 'absolute inset-x-0 top-0 bg-gradient-to-b from-[rgba(43,26,21,0.6)] via-[rgba(43,26,21,0.2)] to-transparent'
           : 'sticky top-0 bg-paper/95 backdrop-blur border-b border-rule',
       )}
     >
@@ -68,8 +68,8 @@ export function Header() {
               key={item.href}
               href={item.href}
               className={cn(
-                'text-[14px] font-medium transition-colors',
-                overHero ? 'text-paper/90 hover:text-paper' : 'text-graphite/80 hover:text-forest',
+                'text-[15px] font-bold transition-colors',
+                overHero ? 'text-white hover:text-cta' : 'text-graphite hover:text-forest',
               )}
             >
               {item.label}
@@ -83,9 +83,9 @@ export function Header() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent('cta_diagnostico_click', { origem: 'header' })}
-            className="inline-flex items-center justify-center rounded-sm bg-forest px-5 py-2.5 text-[14px] font-semibold text-paper hover:bg-forest-light transition-colors min-h-[44px]"
+            className="inline-flex items-center justify-center rounded-md bg-cta px-5 py-2.5 text-[15px] font-extrabold text-graphite hover:bg-cta-hover transition-colors min-h-[44px]"
           >
-            Falar com a engenharia
+            Chame o Engenheiro!
           </a>
         </div>
 
@@ -98,7 +98,7 @@ export function Header() {
           onClick={() => setOpen((v) => !v)}
           className={cn(
             'lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-sm border',
-            overHero ? 'border-paper/50 text-paper' : 'border-rule text-forest',
+            overHero ? 'border-white text-white' : 'border-rule text-forest',
           )}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -144,9 +144,9 @@ export function Header() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent('cta_diagnostico_click', { origem: 'header_mobile' })}
-            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-sm bg-forest px-5 py-3 text-[15px] font-semibold text-paper"
+            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md bg-cta px-5 py-3 text-[16px] font-extrabold text-graphite"
           >
-            Falar com a engenharia
+            Chame o Engenheiro!
           </a>
         </nav>
       </div>
