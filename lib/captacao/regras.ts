@@ -1,4 +1,4 @@
-import { NECESSIDADES, type CvOpcao, type Linha, type Pedido } from './tipos';
+import { NECESSIDADES, type CvOpcao, type Linha, type Motor, type Pedido } from './tipos';
 
 /**
  * Regras do fluxo de captação (validadas em 15/12/2026). Funções puras: rodam
@@ -13,17 +13,34 @@ const MULTIPLO = 14;
 const DISTANCIA_REATOR_M = 100;
 const HORAS_SOL_MAX = 9;
 
+const CORTE_CV = 15;
+
+/** Diesel que vai para bomba é caso de bomba solar; o resto é bateria. */
 export function linhaDe(p: Pedido): Linha | undefined {
+  if (p.necessidade === 'diesel' && p.dor?.includes('bomba_diesel')) return 'irrigacao';
   return NECESSIDADES.find((n) => n.v === p.necessidade)?.linha;
 }
 
-/** cv numérico de um botão; faixas devolvem o limite de baixo. */
 export function cvNumero(cv?: CvOpcao, cvOutro?: number): number | undefined {
-  if (!cv) return undefined;
-  if (cv === 'menos_10') return undefined;
-  if (cv === '10_14') return 10;
+  if (!cv || cv === 'nao_sei') return undefined;
   if (cv === 'outro') return cvOutro && cvOutro > 0 ? cvOutro : undefined;
   return Number(cv);
+}
+
+export const ehBomba = (m: Motor) => m.uso === 'irrigacao' || m.uso === 'poco';
+export const motorCv = (m: Motor) => cvNumero(m.cv, m.cvOutro);
+
+/** Bombas com potência conhecida, da maior para a menor. */
+export function bombas(p: Pedido): { cv: number; motor: Motor }[] {
+  return (p.motores ?? [])
+    .filter(ehBomba)
+    .map((motor) => ({ cv: motorCv(motor) ?? 0, motor }))
+    .filter((b) => b.cv > 0)
+    .sort((a, b) => b.cv - a.cv);
+}
+
+export function maiorBombaCv(p: Pedido): number | undefined {
+  return bombas(p)[0]?.cv;
 }
 
 /** Pré-dimensionamento: cv × 750 × 2 ÷ 615, para cima em múltiplos de 14. */
@@ -41,7 +58,12 @@ export function preDimensionar(cv: number): { placas: number; kwp: number } {
 export type Qualificacao = 'potencial' | 'pesquisando' | 'fora';
 
 export function qualificar(p: Pedido): Qualificacao {
-  if (linhaDe(p) === 'irrigacao' && p.cv === 'menos_10') return 'fora';
+  // Bomba solar: só 15 cv pra cima. Fica fora quem só tem bomba menor (potência conhecida).
+  if (linhaDe(p) === 'irrigacao') {
+    const bs = bombas(p);
+    const temDesconhecida = (p.motores ?? []).some((m) => ehBomba(m) && motorCv(m) === undefined);
+    if (bs.length > 0 && bs[0].cv < CORTE_CV && !temDesconhecida) return 'fora';
+  }
   if (p.prazo === 'pesquisando') return 'pesquisando';
   return 'potencial';
 }
@@ -68,7 +90,8 @@ export interface Triagem {
   faltando: string[];
   /** Observações só para a Irriga (ficha interna). */
   notasInternas: string[];
-  preDimensionamento?: { cv: number; quantidade: number; placas: number; kwp: number };
+  /** Uma linha por bomba de 15 cv pra cima. */
+  preDimensionamento?: { cv: number; placas: number; kwp: number }[];
 }
 
 function temAnexo(lista?: unknown[]): boolean {
@@ -92,8 +115,9 @@ export function triar(p: Pedido): Triagem {
   const notasInternas: string[] = [];
   const classe = classificar(p);
 
-  const cv = cvNumero(p.cv, p.cvOutro);
-  const pre = linha === 'irrigacao' && cv ? { cv, quantidade: p.quantidadeBombas || 1, ...preDimensionar(cv) } : undefined;
+  const bs = bombas(p).filter((b) => b.cv >= CORTE_CV);
+  const pre = linha === 'irrigacao' && bs.length ? bs.map((b) => ({ cv: b.cv, ...preDimensionar(b.cv) })) : undefined;
+  const motores = p.motores ?? [];
 
   const q = qualificar(p);
   if (q === 'fora') {
@@ -104,6 +128,7 @@ export function triar(p: Pedido): Triagem {
   }
 
   if (linha === 'bateria') {
+    if (p.dor?.length) notasInternas.push(`Dor: ${p.dor.join(', ')}${p.dorTexto ? ` · "${p.dorTexto}"` : ''}.`);
     if (!bateriaTemPerfil(p)) {
       notasInternas.push('Não paga demanda e não tem queda que para a produção: avisar que a bateria dificilmente se paga.');
     }
@@ -122,8 +147,13 @@ export function triar(p: Pedido): Triagem {
 
   // ---- Irrigação ----
   notasInternas.push('Tipo de proposta: agro com bombeamento (CFW500 + IrrigaBox).');
-  if (p.cv === '10_14') motivos.push('Bomba de 10 a 14 cv: o engenheiro analisa caso a caso.');
-  if (cv && cv >= 15 && p.uf && p.uf !== 'BA') motivos.push('Fora da Bahia, o engenheiro confere o seu caso antes da proposta.');
+  if (motores.some((m) => m.uso === 'ventilacao' || m.uso === 'resfriador'))
+    motivos.push('Ventilação e resfriador não vão em inversor de bombeamento: o engenheiro vê a melhor saída, que pode ser bateria.');
+  if (motores.some((m) => m.uso === 'outro')) motivos.push('Tem motor de outro uso: o engenheiro confere a carga.');
+  if (bombas(p).some((b) => b.cv < CORTE_CV))
+    notasInternas.push('Tem bomba abaixo de 15 cv: fica anotada; a proposta vale para as de 15 cv pra cima.');
+  if (bs.length > 1) notasInternas.push(`Bombas de potências diferentes: ${bs.map((b) => `${b.cv} cv`).join(', ')}. Um conjunto solar por bomba.`);
+  if (bs.length > 0 && p.uf && p.uf !== 'BA') motivos.push('Fora da Bahia, o engenheiro confere o seu caso antes da proposta.');
   if (p.tensao === 'mono') motivos.push('Bomba monofásica: o engenheiro analisa.');
   if (typeof p.distanciaM === 'number' && p.distanciaM > DISTANCIA_REATOR_M)
     motivos.push('Placas a mais de 100 m da bomba: muda o cabo e entra reator.');
@@ -138,6 +168,7 @@ export function triar(p: Pedido): Triagem {
     return { linha, resposta: 'engenheiro', classe, motivos, faltando, notasInternas, preDimensionamento: pre };
   }
 
+  if (motores.some((m) => ehBomba(m) && motorCv(m) === undefined)) faltando.push('Potência da bomba (está na plaquinha do motor)');
   if (!p.tensao || p.tensao === 'nao_sei') faltando.push('Tensão da bomba (220, 380 ou 440 V)');
   if (!p.correnteA && !temAnexo(p.plaquinhaFotos)) faltando.push('Corrente da plaquinha do motor, ou a foto dela');
   if (typeof p.distanciaM !== 'number') faltando.push('Distância do lugar das placas até a bomba');
@@ -167,14 +198,15 @@ const PAGAMENTO_CURTO: Record<string, string> = {
 export function resumoPedido(p: Pedido): string {
   const partes: string[] = [];
   if (linhaDe(p) === 'irrigacao') {
-    const cv = cvNumero(p.cv, p.cvOutro);
-    const qtd = p.quantidadeBombas && p.quantidadeBombas > 1 ? `${p.quantidadeBombas} bombas` : 'bomba';
-    if (cv) partes.push(`${qtd} de ${p.cv === '10_14' ? '10 a 14' : cv} cv`);
+    const cvs = bombas(p).map((b) => b.cv);
+    if (cvs.length === 1) partes.push(`bomba de ${cvs[0]} cv`);
+    if (cvs.length > 1) partes.push(`${cvs.length} bombas (${cvs.map((c) => `${c} cv`).join(' + ')})`);
     if (p.tensao && p.tensao !== 'nao_sei') partes.push(p.tensao === 'mono' ? 'monofásica' : `${p.tensao} V`);
     partes.push('com IrrigaBox');
     if (p.monitoramento === 'com') partes.push('com monitoramento');
     if (p.monitoramento === 'sem') partes.push('sem monitoramento');
-    if (p.monitoramento === 'ver_as_duas') partes.push('quero ver com e sem monitoramento');
+    if (!p.monitoramento || p.monitoramento === 'ver_as_duas') partes.push('quero ver com e sem monitoramento');
+    if (p.reserva === 'sim') partes.push('com inversor de reserva');
   } else {
     partes.push('bateria');
     if (p.pagaDemanda === 'sim') partes.push(p.demandaKw ? `demanda de ${p.demandaKw} kW` : 'paga demanda');

@@ -7,7 +7,7 @@ const foto = [{ path: 'x/1.jpg', nome: 'conta.jpg', mime: 'image/jpeg', bytes: 1
 const irrigacaoCompleta: Pedido = {
   necessidade: 'irrigar',
   atividades: ['plantio'],
-  cv: '25',
+  motores: [{ uso: 'irrigacao', cv: '25' }],
   uf: 'BA',
   prazo: 'ate_3',
   decisor: 'eu',
@@ -31,15 +31,25 @@ describe('pré-dimensionamento (615 Wp, regra de 200%, múltiplo de 14)', () => 
 });
 
 describe('qualificação', () => {
-  it('bomba abaixo de 10 cv fica fora', () => {
-    expect(qualificar({ necessidade: 'irrigar', cv: 'menos_10' })).toBe('fora');
-    expect(triar({ necessidade: 'irrigar', cv: 'menos_10' }).resposta).toBe('nao_atende');
+  it('só bomba abaixo de 15 cv fica fora', () => {
+    const p: Pedido = { necessidade: 'irrigar', motores: [{ uso: 'irrigacao', cv: 'outro', cvOutro: 12 }] };
+    expect(qualificar(p)).toBe('fora');
+    expect(triar(p).resposta).toBe('nao_atende');
+  });
+  it('bomba de potência desconhecida não fica fora: falta dado', () => {
+    const p: Pedido = { ...irrigacaoCompleta, motores: [{ uso: 'irrigacao', cv: 'nao_sei' }] };
+    expect(qualificar(p)).toBe('potencial');
+    expect(triar(p).faltando[0]).toMatch(/Potência/);
+  });
+  it('diesel em bomba vai para a linha da bomba solar', () => {
+    const t = triar({ ...irrigacaoCompleta, necessidade: 'diesel', dor: ['bomba_diesel'] });
+    expect(t.linha).toBe('irrigacao');
   });
   it('só pesquisando vai para o caminho curto, frio', () => {
     const t = triar({ ...irrigacaoCompleta, prazo: 'pesquisando' });
     expect(t.resposta).toBe('caminho_curto');
     expect(t.classe).toBe('frio');
-    expect(t.preDimensionamento?.placas).toBe(70);
+    expect(t.preDimensionamento?.[0].placas).toBe(70);
   });
 });
 
@@ -52,8 +62,22 @@ describe('triagem da irrigação', () => {
   it('fora da Bahia: engenheiro analisa', () => {
     expect(triar({ ...irrigacaoCompleta, uf: 'MG' }).resposta).toBe('engenheiro');
   });
-  it('10 a 14 cv: engenheiro analisa', () => {
-    expect(triar({ ...irrigacaoCompleta, cv: '10_14' }).resposta).toBe('engenheiro');
+  it('duas bombas de potências diferentes: um pré-dimensionamento por bomba, a menor de 15 anotada', () => {
+    const t = triar({
+      ...irrigacaoCompleta,
+      motores: [
+        { uso: 'irrigacao', cv: '25' },
+        { uso: 'poco', cv: '15' },
+        { uso: 'irrigacao', cv: 'outro', cvOutro: 7.5 },
+      ],
+    });
+    expect(t.resposta).toBe('proposta');
+    expect(t.preDimensionamento?.map((x) => x.placas)).toEqual([70, 42]);
+    expect(t.notasInternas.join(' ')).toMatch(/abaixo de 15 cv/);
+  });
+  it('motor de ventilação: engenheiro analisa', () => {
+    const t = triar({ ...irrigacaoCompleta, motores: [{ uso: 'irrigacao', cv: '25' }, { uso: 'ventilacao', cv: '15' }] });
+    expect(t.resposta).toBe('engenheiro');
   });
   it('distância acima de 100 m: engenheiro analisa', () => {
     expect(triar({ ...irrigacaoCompleta, distanciaM: 150 }).resposta).toBe('engenheiro');

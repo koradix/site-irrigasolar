@@ -26,9 +26,58 @@ export const ATIVIDADES = [
 ] as const;
 export type Atividade = (typeof ATIVIDADES)[number]['v'];
 
-/** Botões de tamanho da bomba. `menos_10` e `10_14` são faixas; o resto é cv. */
-export const CV_OPCOES = ['menos_10', '10_14', '15', '20', '25', '30', '40', '50', '60', '75', '100', 'outro'] as const;
+/** Botões de potência do motor: só 15 cv pra cima (decisão de 15/12/2026). Abaixo disso, "outro". */
+export const CV_OPCOES = ['15', '20', '25', '30', '40', '50', '60', '75', '100', 'outro', 'nao_sei'] as const;
 export type CvOpcao = (typeof CV_OPCOES)[number];
+
+/** Para que serve cada motor. Ventilação e resfriador não vão para inversor de bombeamento. */
+export const USOS_MOTOR = [
+  { v: 'irrigacao', l: 'Bomba de irrigação' },
+  { v: 'poco', l: 'Bomba de poço ou bebedouro' },
+  { v: 'ventilacao', l: 'Ventilação' },
+  { v: 'resfriador', l: 'Resfriador ou câmara fria' },
+  { v: 'outro', l: 'Outro motor' },
+] as const;
+export type UsoMotor = (typeof USOS_MOTOR)[number]['v'];
+
+export interface Motor {
+  uso?: UsoMotor;
+  cv?: CvOpcao;
+  cvOutro?: number;
+}
+
+/** A dor por trás de cada motivo de bateria ou diesel. */
+export const DORES: Record<'conta_alta' | 'energia_cai' | 'diesel', { titulo: string; opcoes: { v: string; l: string }[] }> = {
+  conta_alta: {
+    titulo: 'O que mais pesa na conta de luz?',
+    opcoes: [
+      { v: 'multa_demanda', l: 'Multa de demanda' },
+      { v: 'ponta', l: 'Horário de ponta caro' },
+      { v: 'conta_geral', l: 'A conta é alta no geral' },
+      { v: 'nao_sei', l: 'Não sei' },
+    ],
+  },
+  energia_cai: {
+    titulo: 'O que para quando a energia cai?',
+    opcoes: [
+      { v: 'ventilacao', l: 'Ventilação do aviário' },
+      { v: 'ordenha', l: 'Ordenha e resfriador' },
+      { v: 'camara_fria', l: 'Câmara fria' },
+      { v: 'bombas', l: 'Bombas' },
+      { v: 'maquinas', l: 'Máquinas da indústria' },
+      { v: 'outro', l: 'Outro' },
+    ],
+  },
+  diesel: {
+    titulo: 'Onde vai o diesel?',
+    opcoes: [
+      { v: 'bomba_diesel', l: 'Bomba a diesel' },
+      { v: 'gerador_queda', l: 'Gerador quando a energia cai' },
+      { v: 'gerador_ponta', l: 'Gerador no horário de ponta' },
+      { v: 'gerador_sem_rede', l: 'Gerador porque não tem rede' },
+    ],
+  },
+};
 
 export const PRAZOS = [
   { v: 'ate_3', l: 'Até 3 meses' },
@@ -120,17 +169,18 @@ export interface Anexo {
 export interface Pedido {
   // Etapa 0 · qualificação
   necessidade?: Necessidade;
+  /** Respostas da pergunta da dor (múltipla escolha). */
+  dor?: string[];
+  dorTexto?: string;
   atividades?: Atividade[];
-  cv?: CvOpcao;
-  cvOutro?: number;
+  motores?: Motor[];
   uf?: string;
   pagaDemanda?: 'sim' | 'nao' | 'nao_sei';
   quedaParaProducao?: 'sim' | 'nao';
   prazo?: Prazo;
   decisor?: Decisor;
 
-  // Etapa 1 · essencial (irrigação)
-  quantidadeBombas?: number;
+  // Etapa 1 · essencial (irrigação; vale para a maior bomba)
   tensao?: Tensao;
   correnteA?: number;
   plaquinhaFotos?: Anexo[];

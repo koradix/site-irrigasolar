@@ -5,8 +5,8 @@ import Image from 'next/image';
 import { cn } from '@/lib/cn';
 import { trackEvent } from '@/lib/analytics';
 import { whatsappLinkWith } from '@/lib/contato';
-import { NECESSIDADES, type CvOpcao, type Linha, type Pedido } from '@/lib/captacao/tipos';
-import { CV_BOTOES, FormularioCaptacao } from './FormularioCaptacao';
+import type { Linha, Pedido } from '@/lib/captacao/tipos';
+import { FormularioCaptacao, ordenarNecessidades } from './FormularioCaptacao';
 
 /**
  * Página de captura dos anúncios (fluxo validado em 15/12/2026). Um objetivo
@@ -93,38 +93,21 @@ export function PaginaCaptura({ linha }: { linha: Linha }) {
           </h1>
           <Faixa>{irrigacao ? 'Quer liberdade pra irrigar?' : 'Conta alta na ponta? Energia que cai?'}</Faixa>
           <div className="max-w-[760px] rounded-lg bg-[#ffffff] p-5 shadow-card md:p-6">
-            <p className="text-xl font-extrabold text-graphite md:text-2xl">
-              {irrigacao ? 'Qual o tamanho da sua bomba?' : 'O que mais pesa hoje?'}
-            </p>
-            {irrigacao ? (
-              <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {CV_BOTOES.map((o) => (
-                  <button
-                    key={o.v}
-                    type="button"
-                    onClick={() => comecar({ cv: o.v as CvOpcao })}
-                    className="min-h-[52px] rounded-md border-2 border-forest bg-paper px-1 text-[15px] font-extrabold text-forest hover:bg-forest hover:text-paper"
-                  >
-                    {o.l}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-3 grid gap-2">
-                {NECESSIDADES.filter((n) => n.linha === 'bateria').map((n) => (
-                  <button
-                    key={n.v}
-                    type="button"
-                    onClick={() => comecar({ necessidade: n.v })}
-                    className="min-h-[52px] rounded-md border-2 border-forest bg-paper px-4 text-left text-[17px] font-extrabold text-forest hover:bg-forest hover:text-paper"
-                  >
-                    {n.l}
-                  </button>
-                ))}
-              </div>
-            )}
+            <p className="text-xl font-extrabold text-graphite md:text-2xl">Por que você procurou a Irriga?</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {ordenarNecessidades(linha).map((n) => (
+                <button
+                  key={n.v}
+                  type="button"
+                  onClick={() => comecar({ necessidade: n.v })}
+                  className="min-h-[52px] rounded-md border-2 border-forest bg-paper px-4 text-left text-[17px] font-extrabold text-forest hover:bg-forest hover:text-paper"
+                >
+                  {n.l}
+                </button>
+              ))}
+            </div>
             <p className="mt-3 text-sm font-semibold text-graphite/70">
-              {irrigacao ? 'Em cv. Abaixo de 10 cv a gente ainda não atende.' : 'Responda em uns 4 minutos e o engenheiro faz a conta.'}
+              {irrigacao ? 'Bomba solar para motor de 15 cv pra cima.' : 'Responda em uns 4 minutos e o engenheiro faz a conta.'}
             </p>
           </div>
         </div>
@@ -270,7 +253,7 @@ export function PaginaCaptura({ linha }: { linha: Linha }) {
         <div ref={formRef} className={cn(wrap, 'max-w-[760px] scroll-mt-4')}>
           <h2 className={cn(h2, 'mb-2 text-forest')}>Peça a sua proposta</h2>
           <p className="mb-8 text-lg">Uns 4 minutos no celular. Onde não souber, toque em &quot;Não sei&quot;.</p>
-          <FormularioCaptacao key={chave} linha={linha} inicial={inicial} />
+          <FormularioCaptacao key={chave} pagina={linha} inicial={inicial} />
           <p className="mt-6 text-center text-[15px] text-graphite/70">
             <a
               href={waDireto}

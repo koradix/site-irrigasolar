@@ -199,7 +199,7 @@ export function mascaraWhatsapp(v: string): string {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-export function Progresso({ etapas, atual }: { etapas: string[]; atual: number }) {
+export function Progresso({ etapas, atual, detalhe }: { etapas: string[]; atual: number; detalhe?: string }) {
   return (
     <div>
       <div className="flex gap-1.5" aria-hidden>
@@ -209,6 +209,7 @@ export function Progresso({ etapas, atual }: { etapas: string[]; atual: number }
       </div>
       <p className="mt-2 text-sm font-bold text-graphite/70">
         Etapa {atual + 1} de {etapas.length}: {etapas[atual]}
+        {detalhe && <span className="font-semibold text-graphite/60"> · {detalhe}</span>}
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase';
-import { cvNumero, linhaDe, triar, type Triagem } from '@/lib/captacao/regras';
+import { linhaDe, motorCv, triar, type Triagem } from '@/lib/captacao/regras';
 import type { Pedido } from '@/lib/captacao/tipos';
 
 export const runtime = 'nodejs';
@@ -53,19 +53,14 @@ export async function POST(request: Request): Promise<NextResponse<CaptacaoRespo
 
   const triagem = triar(pedido);
   const numero = gerarNumero();
-  const cv = cvNumero(pedido.cv, pedido.cvOutro);
-  const porte =
-    linhaDe(pedido) === 'irrigacao'
-      ? pedido.cv === 'menos_10'
-        ? 'menos de 10 cv'
-        : pedido.cv === '10_14'
-          ? '10 a 14 cv'
-          : cv
-            ? `${cv} cv`
-            : null
-      : [pedido.pagaDemanda === 'sim' && 'paga demanda', pedido.quedaParaProducao === 'sim' && 'queda para a produção']
-          .filter(Boolean)
-          .join(' · ') || 'sem demanda e sem queda';
+  const motores = (pedido.motores ?? [])
+    .map((m) => `${m.uso ?? 'motor'} ${motorCv(m) ? `${motorCv(m)} cv` : 'cv ?'}`)
+    .join(' + ');
+  const perfilBateria =
+    [pedido.pagaDemanda === 'sim' && 'paga demanda', pedido.quedaParaProducao === 'sim' && 'queda para a produção']
+      .filter(Boolean)
+      .join(' · ') || 'sem demanda e sem queda';
+  const porte = linhaDe(pedido) === 'irrigacao' ? motores || null : [perfilBateria, motores].filter(Boolean).join(' · ');
 
   let salvo = false;
   try {
