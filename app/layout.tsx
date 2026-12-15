@@ -3,6 +3,7 @@ import { Anton, Manrope, IBM_Plex_Mono } from 'next/font/google';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationSchema, websiteSchema } from '@/lib/schema';
 import { SITE_URL, SITE_NAME } from '@/content/site';
@@ -68,10 +69,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#conteudo-principal" className="skip-link">
           Pular para o conteúdo
         </a>
-        <Header />
-        <main id="conteudo-principal">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
+        <SiteChrome header={<Header />} footer={<Footer />} extra={<WhatsAppFloat />}>
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

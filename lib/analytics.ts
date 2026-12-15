@@ -22,7 +22,15 @@ export type AnalyticsEvent =
   | 'orcamento_resultado_a'
   | 'orcamento_resultado_b'
   | 'orcamento_resultado_c'
-  | 'orcamento_resultado_d';
+  | 'orcamento_resultado_d'
+  // páginas de captura (fluxo validado em 15/12/2026)
+  | 'captacao_inicio'
+  | 'captacao_qualificacao'
+  | 'captacao_etapa_1'
+  | 'captacao_etapa_2'
+  | 'captacao_etapa_3'
+  | 'captacao_envio'
+  | 'captacao_resultado';
 
 declare global {
   interface Window {
