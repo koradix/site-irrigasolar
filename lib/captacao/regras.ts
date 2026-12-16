@@ -129,6 +129,8 @@ export function triar(p: Pedido): Triagem {
 
   if (linha === 'bateria') {
     if (p.dor?.length) notasInternas.push(`Dor: ${p.dor.join(', ')}${p.dorTexto ? ` · "${p.dorTexto}"` : ''}.`);
+    if (p.transformadores?.some(Boolean))
+      notasInternas.push(`Transformadores por relógio: ${p.transformadores.map((t, i) => `${i + 1}º ${t ? (t === 'nao_sei' ? 'não sabe' : t === 'outro' ? 'outro' : `${t.replace('.', ',')} kVA`) : '?'}`).join(' · ')}.`);
     if (!bateriaTemPerfil(p)) {
       notasInternas.push('Não paga demanda e não tem queda que para a produção: avisar que a bateria dificilmente se paga.');
     }
@@ -161,6 +163,10 @@ export function triar(p: Pedido): Triagem {
     motivos.push('Mais de 9 horas por dia ou irrigação à noite: o sol sozinho não cobre, entra complemento.');
   if (p.pagaDemanda === 'sim' || (p.contasNaPropriedade && p.contasNaPropriedade !== '1'))
     motivos.push('Mais de uma conta de luz ou demanda contratada: pode caber unificação e bateria.');
+  if (p.mesesIrriga?.length && p.mesesIrriga.length <= 4)
+    notasInternas.push(`Irriga só ${p.mesesIrriga.length} meses no ano: poucos meses de uso alongam o retorno; avisar o produtor.`);
+  if (p.transformadores?.some(Boolean))
+    notasInternas.push(`Transformadores por relógio: ${p.transformadores.map((t, i) => `${i + 1}º ${t ? (t === 'nao_sei' ? 'não sabe' : t === 'outro' ? 'outro' : `${t.replace('.', ',')} kVA`) : '?'}`).join(' · ')}.`);
   if (p.naoPodeParar?.some((c) => c === 'ventilacao' || c === 'ordenha'))
     notasInternas.push('Tem ventilação de aviário ou resfriador: oferecer também a linha da bateria.');
 

@@ -11,6 +11,7 @@ import {
   CV_OPCOES,
   DECISORES,
   DORES,
+  MESES,
   MONITORAMENTO,
   NAO_PODE_PARAR,
   NECESSIDADES,
@@ -20,6 +21,7 @@ import {
   PRAZOS,
   QUEDAS,
   TENSOES,
+  TRAFOS,
   UFS,
   USO_HOJE,
   USOS_MOTOR,
@@ -314,6 +316,7 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
   const etapasRotulos = ['Começo', linha === 'irrigacao' ? 'Sua bomba' : 'Sua energia', 'Melhora a proposta', 'Seus dados'];
   const etapaAtual = tela.startsWith('q_') || tela === 'qualificado' ? 0 : tela === 'e1' ? 1 : tela === 'e2' ? 2 : 3;
   const mostraProgresso = !['fora', 'pesquisando', 'resultado'].includes(tela);
+  const temRede = linha === 'bateria' || pedido.usoHoje === 'rede';
   const podeVoltar = tela !== 'q_necessidade' && tela !== 'resultado';
   const perguntaN = seq.indexOf(tela);
 
@@ -742,6 +745,38 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
                 <Pergunta titulo="Quantas horas por dia a bomba trabalha?" porque="acima de 9 horas o sol sozinho não cobre.">
                   <CampoNumero rotulo="Horas por dia" sufixo="h" valor={pedido.horasDia} onChange={(v) => set({ horasDia: v })} />
                 </Pergunta>
+                <Pergunta titulo="Em quais meses do ano você irriga?" porque="o sol e o uso mudam ao longo do ano. Toque nos meses.">
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                    {MESES.map((nome, i) => {
+                      const mes = i + 1;
+                      const ativo = pedido.mesesIrriga?.includes(mes) ?? false;
+                      return (
+                        <button
+                          key={nome}
+                          type="button"
+                          aria-pressed={ativo}
+                          onClick={() => {
+                            const atual = pedido.mesesIrriga ?? [];
+                            set({ mesesIrriga: ativo ? atual.filter((m) => m !== mes) : [...atual, mes].sort((a, b) => a - b) });
+                          }}
+                          className={cn(
+                            'min-h-[52px] rounded-md border-2 text-[16px] font-bold transition-colors',
+                            ativo ? 'border-forest bg-forest text-paper' : 'border-rule bg-paper text-graphite hover:border-forest',
+                          )}
+                        >
+                          {nome}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className={btnLink}
+                    onClick={() => set({ mesesIrriga: pedido.mesesIrriga?.length === 12 ? [] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] })}
+                  >
+                    {pedido.mesesIrriga?.length === 12 ? 'Limpar' : 'O ano todo'}
+                  </button>
+                </Pergunta>
                 <Pergunta titulo="Precisa irrigar à noite?">
                   <Opcoes
                     opcoes={[...SIM_NAO, { v: 'as_vezes', l: 'Às vezes' }]}
@@ -773,7 +808,7 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
                 </Pergunta>
               </>
             )}
-            <Pergunta titulo="Quantas contas de luz existem na propriedade?" porque="várias contas pedem estudo de unificação.">
+            <Pergunta titulo="Quantos relógios (contas de luz) existem na propriedade?" porque="várias contas pedem estudo de unificação.">
               <Opcoes
                 opcoes={['1', '2', '3', '4+'].map((v) => ({ v, l: v === '4+' ? '4 ou mais' : v }))}
                 valor={pedido.contasNaPropriedade}
@@ -781,6 +816,31 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
                 onChange={(v) => set({ contasNaPropriedade: v as Pedido['contasNaPropriedade'] })}
               />
             </Pergunta>
+            {temRede && pedido.contasNaPropriedade && (
+              <Pergunta
+                titulo={pedido.contasNaPropriedade === '1' ? 'Qual o transformador desse relógio?' : 'Qual o transformador de cada relógio?'}
+                porque="é o limite de potência de cada ligação. Em kVA, está na plaqueta do transformador."
+              >
+                {Array.from({ length: pedido.contasNaPropriedade === '4+' ? 4 : Number(pedido.contasNaPropriedade) }, (_, i) => (
+                  <div key={i} className="space-y-2 rounded-lg border-2 border-rule bg-sand p-4">
+                    <p className="text-base font-bold text-graphite">Relógio {i + 1} (kVA)</p>
+                    <Opcoes
+                      opcoes={TRAFOS}
+                      valor={pedido.transformadores?.[i]}
+                      colunas={4}
+                      onChange={(v) => {
+                        const t = [...(pedido.transformadores ?? [])];
+                        t[i] = v;
+                        set({ transformadores: t });
+                      }}
+                    />
+                  </div>
+                ))}
+                {pedido.contasNaPropriedade === '4+' && (
+                  <p className="text-sm text-graphite/65">Os outros relógios o engenheiro pergunta no WhatsApp.</p>
+                )}
+              </Pergunta>
+            )}
             <div className="space-y-3">
               <label htmlFor="descricao" className="block text-xl font-extrabold leading-snug text-graphite md:text-2xl">
                 Conte com suas palavras o que acontece

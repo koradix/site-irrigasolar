@@ -196,6 +196,10 @@ export interface Pedido {
 
   // Etapa 2 · melhora a proposta (opcional)
   horasDia?: number;
+  /** Meses do ano em que irriga (1 = janeiro). */
+  mesesIrriga?: number[];
+  /** Transformador de cada relógio (conta de luz), na ordem. */
+  transformadores?: string[];
   irrigaNoite?: 'sim' | 'nao' | 'as_vezes';
   cultura?: string;
   areaHa?: number;
@@ -226,3 +230,17 @@ export interface Pedido {
 export function rotulo<T extends readonly { v: string; l: string }[]>(lista: T, v?: string): string {
   return lista.find((o) => o.v === v)?.l ?? '';
 }
+
+export const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'] as const;
+
+export const TRAFOS = [
+  { v: '45', l: '45' },
+  { v: '75', l: '75' },
+  { v: '112.5', l: '112,5' },
+  { v: '150', l: '150' },
+  { v: '225', l: '225' },
+  { v: '300', l: '300' },
+  { v: '500', l: '500' },
+  { v: 'outro', l: 'Outro' },
+  { v: 'nao_sei', l: 'Não sei' },
+] as const;
