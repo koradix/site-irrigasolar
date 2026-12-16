@@ -58,6 +58,28 @@ export function PaginaCaptura({ linha }: { linha: Linha }) {
     window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }
 
+  const iniciado = inicial !== undefined;
+  const formulario = (
+      <section id="formulario" className="bg-sand py-14 md:py-20">
+        <div ref={formRef} className={cn(wrap, 'max-w-[760px] scroll-mt-4')}>
+          <h2 className={cn(h2, 'mb-2 text-forest')}>Peça a sua proposta</h2>
+          <p className="mb-8 text-lg">Uns 4 minutos no celular. Onde não souber, toque em &quot;Não sei&quot;.</p>
+          <FormularioCaptacao key={chave} pagina={linha} inicial={inicial} />
+          <p className="mt-6 text-center text-[15px] text-graphite/70">
+            <a
+              href={waDireto}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent('whatsapp_click', { origem: 'captura_link_discreto', linha })}
+              className="underline underline-offset-4"
+            >
+              Prefiro falar no WhatsApp
+            </a>
+          </p>
+        </div>
+      </section>
+  );
+
   return (
     <div className="bg-paper text-graphite">
       {/* 1. Abertura */}
@@ -112,6 +134,8 @@ export function PaginaCaptura({ linha }: { linha: Linha }) {
           </div>
         </div>
       </section>
+
+      {iniciado && formulario}
 
       {/* 2. Projeto personalizado */}
       <section className="bg-forest py-16 text-paper md:py-20">
@@ -248,25 +272,20 @@ export function PaginaCaptura({ linha }: { linha: Linha }) {
         </div>
       </section>
 
-      {/* 9. Formulário */}
-      <section id="formulario" className="bg-sand py-14 md:py-20">
-        <div ref={formRef} className={cn(wrap, 'max-w-[760px] scroll-mt-4')}>
-          <h2 className={cn(h2, 'mb-2 text-forest')}>Peça a sua proposta</h2>
-          <p className="mb-8 text-lg">Uns 4 minutos no celular. Onde não souber, toque em &quot;Não sei&quot;.</p>
-          <FormularioCaptacao key={chave} pagina={linha} inicial={inicial} />
-          <p className="mt-6 text-center text-[15px] text-graphite/70">
-            <a
-              href={waDireto}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent('whatsapp_click', { origem: 'captura_link_discreto', linha })}
-              className="underline underline-offset-4"
-            >
-              Prefiro falar no WhatsApp
-            </a>
-          </p>
-        </div>
-      </section>
+      {/* 9. Formulário: no fim para quem leu a página; logo abaixo da abertura para quem já respondeu lá em cima. */}
+      {iniciado ? (
+        <section className="bg-sand py-12 text-center">
+          <button
+            type="button"
+            onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="inline-flex min-h-[56px] items-center justify-center rounded-md bg-cta px-8 py-4 text-lg font-extrabold text-graphite hover:bg-cta-hover"
+          >
+            Voltar ao meu pedido
+          </button>
+        </section>
+      ) : (
+        formulario
+      )}
 
       {/* 10. Rodapé */}
       <footer className="bg-graphite py-12 text-paper">

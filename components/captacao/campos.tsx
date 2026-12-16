@@ -88,7 +88,7 @@ export function OpcoesMultiplas({
             aria-pressed={ativo}
             onClick={() => onChange(ativo ? valores.filter((x) => x !== o.v) : [...valores, o.v])}
             className={cn(
-              'flex min-h-[56px] items-center gap-2.5 rounded-md border-2 px-3.5 py-3 text-left text-[16px] font-bold transition-colors',
+              'flex min-h-[56px] min-w-0 items-center gap-2 rounded-md border-2 px-3 py-3 text-left text-[15px] font-bold leading-tight transition-colors [overflow-wrap:anywhere] sm:text-[16px]',
               ativo ? 'border-forest bg-forest text-paper' : 'border-rule bg-paper text-graphite hover:border-forest',
             )}
           >
