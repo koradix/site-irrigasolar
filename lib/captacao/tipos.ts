@@ -190,6 +190,8 @@ export interface Pedido {
   usoHoje?: 'rede' | 'diesel' | 'novo';
   // Etapa 1 · essencial (bateria) e conta de luz das duas linhas
   contaFotos?: Anexo[];
+  /** Algum relógio ficou de mandar a conta pelo WhatsApp. */
+  contaPorWhatsapp?: boolean;
   demandaKw?: number;
   naoPodeParar?: string[];
   quedas?: 'mes' | 'semana' | 'dia';
@@ -259,4 +261,7 @@ export interface Relogio {
   trafo?: string;
   trafoOutro?: number;
   tipoConta?: string;
+  contaFotos?: Anexo[];
+  /** Não anexou: vai mandar a conta pelo WhatsApp. */
+  contaPorWhatsapp?: boolean;
 }

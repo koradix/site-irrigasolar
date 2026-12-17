@@ -60,7 +60,8 @@ export function notasRelogios(p: Pedido): string[] {
         : r.trafo === 'outro' ? (r.trafoOutro ? `trafo ${r.trafoOutro} kVA` : 'trafo: outro')
         : r.trafo ? `trafo ${r.trafo.replace('.', ',')} kVA` : '';
       const tipo = TIPOS_CONTA.find((t) => t.v === r.tipoConta)?.l ?? '';
-      const partes = [r.descricao?.trim(), trafo, tipo].filter(Boolean);
+      const conta = r.contaFotos?.length ? 'conta anexada' : r.contaPorWhatsapp ? 'conta vem pelo WhatsApp' : '';
+      const partes = [r.descricao?.trim(), trafo, tipo, conta].filter(Boolean);
       return partes.length ? `Relógio ${i + 1}: ${partes.join(' · ')}.` : '';
     })
     .filter(Boolean);
@@ -154,7 +155,11 @@ export function triar(p: Pedido): Triagem {
       notasInternas.push('Tipo de proposta: agro com bateria.');
     }
     if (!temAnexo(p.contaFotos)) {
-      faltando.push('Foto ou PDF da conta de luz (sem ela não tem proposta de bateria)');
+      faltando.push(
+        p.contaPorWhatsapp
+          ? 'Conta de luz: mande pelo WhatsApp, no botão abaixo'
+          : 'Foto ou PDF da conta de luz (sem ela não tem proposta de bateria)',
+      );
       return { linha, resposta: 'falta_dado', classe, motivos, faltando, notasInternas };
     }
     motivos.push('Proposta de bateria é sempre feita pelo engenheiro em cima da sua conta de luz.');
@@ -192,7 +197,8 @@ export function triar(p: Pedido): Triagem {
   if (!p.correnteA && !temAnexo(p.plaquinhaFotos)) faltando.push('Corrente da plaquinha do motor, ou a foto dela');
   if (typeof p.distanciaM !== 'number') faltando.push('Distância do lugar das placas até a bomba');
   if (!p.placasOnde || p.placasOnde === 'nao_sei') faltando.push('Onde ficam as placas: no solo ou no telhado');
-  if (p.usoHoje === 'rede' && !temAnexo(p.contaFotos)) faltando.push('Foto da conta de luz');
+  if (p.usoHoje === 'rede' && !temAnexo(p.contaFotos))
+    faltando.push(p.contaPorWhatsapp ? 'Conta de luz: mande pelo WhatsApp, no botão abaixo' : 'Foto da conta de luz');
 
   if (faltando.length > 0) {
     return { linha, resposta: 'falta_dado', classe, motivos, faltando, notasInternas, preDimensionamento: pre };
@@ -242,5 +248,6 @@ export function mensagemWhatsapp(p: Pedido, numero: string): string {
     `Olá! Sou ${quem || 'produtor'}${onde ? `, de ${onde}` : ''}.`,
     `Mandei o pedido ${numero} pelo site.`,
     `Meu pedido: ${resumoPedido(p)}.`,
+    ...(p.contaPorWhatsapp ? ['Vou mandar a conta de luz por aqui.'] : []),
   ].join('\n');
 }
