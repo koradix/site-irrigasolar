@@ -21,12 +21,14 @@ import {
   PRAZOS,
   QUEDAS,
   TENSOES,
+  TIPOS_CONTA,
   TRAFOS,
   UFS,
   USO_HOJE,
   USOS_MOTOR,
   type CvOpcao,
   type Motor,
+  type Relogio,
   type Linha,
   type Pedido,
 } from '@/lib/captacao/tipos';
@@ -317,6 +319,74 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
   const etapaAtual = tela.startsWith('q_') || tela === 'qualificado' ? 0 : tela === 'e1' ? 1 : tela === 'e2' ? 2 : 3;
   const mostraProgresso = !['fora', 'pesquisando', 'resultado'].includes(tela);
   const temRede = linha === 'bateria' || pedido.usoHoje === 'rede';
+  function setQuantosRelogios(n: number) {
+    setPedido((p) => {
+      const atual = p.relogios ?? [];
+      return {
+        ...p,
+        contasNaPropriedade: (n >= 4 ? '4+' : String(n)) as Pedido['contasNaPropriedade'],
+        relogios: Array.from({ length: n }, (_, i) => atual[i] ?? {}),
+      };
+    });
+  }
+
+  function setRelogio(i: number, patch: Partial<Relogio>) {
+    setPedido((p) => {
+      const relogios = [...(p.relogios ?? [])];
+      relogios[i] = { ...relogios[i], ...patch };
+      return { ...p, relogios };
+    });
+  }
+
+  const qtdRelogios = pedido.relogios?.length ?? 0;
+  /** Relógios da propriedade, um por um: descrição, transformador e tipo de conta. Nada aqui é obrigatório. */
+  const blocoRelogios = (
+    <Pergunta
+      titulo="Quantos relógios de energia (contas de luz) tem na propriedade?"
+      porque="cada relógio tem o seu transformador e a sua tarifa. Várias contas pedem estudo de unificação."
+    >
+      <Opcoes
+        opcoes={['1', '2', '3', '4'].map((v) => ({ v, l: v === '4' ? '4 ou mais' : v }))}
+        valor={qtdRelogios ? String(Math.min(qtdRelogios, 4)) : pedido.contasNaPropriedade === '4+' ? '4' : pedido.contasNaPropriedade}
+        colunas={4}
+        onChange={(v) => setQuantosRelogios(Number(v))}
+      />
+      {temRede && qtdRelogios > 0 && (
+        <div className="space-y-4 pt-2">
+          {(pedido.relogios ?? []).map((r, i) => (
+            <div key={i} className="space-y-4 rounded-lg border-2 border-rule bg-sand p-4">
+              <p className="font-display text-2xl text-forest">Relógio {i + 1}</p>
+              <CampoTexto
+                rotulo="O que esse relógio alimenta?"
+                placeholder="Ex.: relógio da bomba de captação"
+                valor={r.descricao}
+                onChange={(v) => setRelogio(i, { descricao: v.slice(0, 120) })}
+              />
+              <div className="space-y-2">
+                <p className="text-base font-bold text-graphite">Transformador (kVA)</p>
+                <Opcoes opcoes={TRAFOS} valor={r.trafo} colunas={4} onChange={(v) => setRelogio(i, { trafo: v })} />
+                <p className="text-sm text-graphite/65">Está na plaqueta do transformador.</p>
+                {r.trafo === 'outro' && (
+                  <CampoNumero rotulo="Quantos kVA?" sufixo="kVA" valor={r.trafoOutro} onChange={(v) => setRelogio(i, { trafoOutro: v })} />
+                )}
+              </div>
+              <div className="space-y-2">
+                <p className="text-base font-bold text-graphite">Tipo de conta</p>
+                <Opcoes opcoes={TIPOS_CONTA} valor={r.tipoConta} colunas={2} onChange={(v) => setRelogio(i, { tipoConta: v })} />
+                <p className="text-sm text-graphite/65">Vem escrito no alto da conta de luz. Se não souber, a foto da conta resolve.</p>
+              </div>
+            </div>
+          ))}
+          {qtdRelogios >= 4 && (
+            <button type="button" className={btnSecundario} onClick={() => setQuantosRelogios(qtdRelogios + 1)}>
+              + Adicionar outro relógio
+            </button>
+          )}
+        </div>
+      )}
+    </Pergunta>
+  );
+
   const podeVoltar = tela !== 'q_necessidade' && tela !== 'resultado';
   const perguntaN = seq.indexOf(tela);
 
@@ -681,13 +751,14 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
             {pedido.usoHoje === 'rede' && (
               <Pergunta titulo="Conta de luz" porque="é o custo de hoje que a proposta compara.">
                 <FileUploadField
-                  label="Foto ou PDF da conta inteira"
+                  label="Foto ou PDF da conta inteira (uma de cada relógio)"
                   pastaId={pastaId}
                   value={pedido.contaFotos ?? []}
                   onChange={(a) => set({ contaFotos: a })}
                 />
               </Pergunta>
             )}
+            {pedido.usoHoje === 'rede' && blocoRelogios}
             <MedidorPrecisao valor={precisao} />
             <button type="button" className={btnPrincipal} onClick={() => (trackEvent('captacao_etapa_2', { linha }), setTela('e2'))}>
               Continuar
@@ -702,12 +773,13 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
               porque="sem a conta não tem proposta de bateria. Uma conta recente de cada unidade já traz o histórico de 12 meses."
             >
               <FileUploadField
-                label="Foto ou PDF da conta inteira"
+                label="Foto ou PDF da conta inteira (uma de cada relógio)"
                 pastaId={pastaId}
                 value={pedido.contaFotos ?? []}
                 onChange={(a) => set({ contaFotos: a })}
               />
             </Pergunta>
+            {blocoRelogios}
             {pedido.pagaDemanda === 'sim' && (
               <Pergunta titulo="Quanto de demanda você paga?" porque="viabilidade da bateria.">
                 <CampoNumero rotulo="Demanda contratada" sufixo="kW" valor={pedido.demandaKw} onChange={(v) => set({ demandaKw: v })} />
@@ -808,39 +880,7 @@ export function FormularioCaptacao({ pagina, inicial }: Props) {
                 </Pergunta>
               </>
             )}
-            <Pergunta titulo="Quantos relógios (contas de luz) existem na propriedade?" porque="várias contas pedem estudo de unificação.">
-              <Opcoes
-                opcoes={['1', '2', '3', '4+'].map((v) => ({ v, l: v === '4+' ? '4 ou mais' : v }))}
-                valor={pedido.contasNaPropriedade}
-                colunas={4}
-                onChange={(v) => set({ contasNaPropriedade: v as Pedido['contasNaPropriedade'] })}
-              />
-            </Pergunta>
-            {temRede && pedido.contasNaPropriedade && (
-              <Pergunta
-                titulo={pedido.contasNaPropriedade === '1' ? 'Qual o transformador desse relógio?' : 'Qual o transformador de cada relógio?'}
-                porque="é o limite de potência de cada ligação. Em kVA, está na plaqueta do transformador."
-              >
-                {Array.from({ length: pedido.contasNaPropriedade === '4+' ? 4 : Number(pedido.contasNaPropriedade) }, (_, i) => (
-                  <div key={i} className="space-y-2 rounded-lg border-2 border-rule bg-sand p-4">
-                    <p className="text-base font-bold text-graphite">Relógio {i + 1} (kVA)</p>
-                    <Opcoes
-                      opcoes={TRAFOS}
-                      valor={pedido.transformadores?.[i]}
-                      colunas={4}
-                      onChange={(v) => {
-                        const t = [...(pedido.transformadores ?? [])];
-                        t[i] = v;
-                        set({ transformadores: t });
-                      }}
-                    />
-                  </div>
-                ))}
-                {pedido.contasNaPropriedade === '4+' && (
-                  <p className="text-sm text-graphite/65">Os outros relógios o engenheiro pergunta no WhatsApp.</p>
-                )}
-              </Pergunta>
-            )}
+            {!temRede && blocoRelogios}
             <div className="space-y-3">
               <label htmlFor="descricao" className="block text-xl font-extrabold leading-snug text-graphite md:text-2xl">
                 Conte com suas palavras o que acontece

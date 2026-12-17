@@ -1,4 +1,4 @@
-import { NECESSIDADES, type CvOpcao, type Linha, type Motor, type Pedido } from './tipos';
+import { NECESSIDADES, TIPOS_CONTA, type CvOpcao, type Linha, type Motor, type Pedido } from './tipos';
 
 /**
  * Regras do fluxo de captação (validadas em 15/12/2026). Funções puras: rodam
@@ -49,6 +49,21 @@ export function preDimensionar(cv: number): { placas: number; kwp: number } {
   const placas = Math.ceil(bruto / MULTIPLO) * MULTIPLO;
   const kwp = Math.round(placas * MODULO_WP / 100) / 10;
   return { placas, kwp };
+}
+
+/** Uma linha por relógio para a ficha interna: descrição, transformador e tipo de conta. */
+export function notasRelogios(p: Pedido): string[] {
+  return (p.relogios ?? [])
+    .map((r, i) => {
+      const trafo =
+        r.trafo === 'nao_sei' ? 'trafo: não sabe'
+        : r.trafo === 'outro' ? (r.trafoOutro ? `trafo ${r.trafoOutro} kVA` : 'trafo: outro')
+        : r.trafo ? `trafo ${r.trafo.replace('.', ',')} kVA` : '';
+      const tipo = TIPOS_CONTA.find((t) => t.v === r.tipoConta)?.l ?? '';
+      const partes = [r.descricao?.trim(), trafo, tipo].filter(Boolean);
+      return partes.length ? `Relógio ${i + 1}: ${partes.join(' · ')}.` : '';
+    })
+    .filter(Boolean);
 }
 
 // ------------------------------------------------------------------
@@ -129,8 +144,7 @@ export function triar(p: Pedido): Triagem {
 
   if (linha === 'bateria') {
     if (p.dor?.length) notasInternas.push(`Dor: ${p.dor.join(', ')}${p.dorTexto ? ` · "${p.dorTexto}"` : ''}.`);
-    if (p.transformadores?.some(Boolean))
-      notasInternas.push(`Transformadores por relógio: ${p.transformadores.map((t, i) => `${i + 1}º ${t ? (t === 'nao_sei' ? 'não sabe' : t === 'outro' ? 'outro' : `${t.replace('.', ',')} kVA`) : '?'}`).join(' · ')}.`);
+    notasInternas.push(...notasRelogios(p));
     if (!bateriaTemPerfil(p)) {
       notasInternas.push('Não paga demanda e não tem queda que para a produção: avisar que a bateria dificilmente se paga.');
     }
@@ -161,12 +175,11 @@ export function triar(p: Pedido): Triagem {
     motivos.push('Placas a mais de 100 m da bomba: muda o cabo e entra reator.');
   if ((typeof p.horasDia === 'number' && p.horasDia > HORAS_SOL_MAX) || p.irrigaNoite === 'sim')
     motivos.push('Mais de 9 horas por dia ou irrigação à noite: o sol sozinho não cobre, entra complemento.');
-  if (p.pagaDemanda === 'sim' || (p.contasNaPropriedade && p.contasNaPropriedade !== '1'))
+  if (p.pagaDemanda === 'sim' || (p.contasNaPropriedade && p.contasNaPropriedade !== '1') || p.relogios?.some((r) => r.tipoConta === 'demanda'))
     motivos.push('Mais de uma conta de luz ou demanda contratada: pode caber unificação e bateria.');
   if (p.mesesIrriga?.length && p.mesesIrriga.length <= 4)
     notasInternas.push(`Irriga só ${p.mesesIrriga.length} meses no ano: poucos meses de uso alongam o retorno; avisar o produtor.`);
-  if (p.transformadores?.some(Boolean))
-    notasInternas.push(`Transformadores por relógio: ${p.transformadores.map((t, i) => `${i + 1}º ${t ? (t === 'nao_sei' ? 'não sabe' : t === 'outro' ? 'outro' : `${t.replace('.', ',')} kVA`) : '?'}`).join(' · ')}.`);
+  notasInternas.push(...notasRelogios(p));
   if (p.naoPodeParar?.some((c) => c === 'ventilacao' || c === 'ordenha'))
     notasInternas.push('Tem ventilação de aviário ou resfriador: oferecer também a linha da bateria.');
 

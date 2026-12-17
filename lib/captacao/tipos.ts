@@ -198,8 +198,8 @@ export interface Pedido {
   horasDia?: number;
   /** Meses do ano em que irriga (1 = janeiro). */
   mesesIrriga?: number[];
-  /** Transformador de cada relógio (conta de luz), na ordem. */
-  transformadores?: string[];
+  /** Um item por relógio (conta de luz) da propriedade. */
+  relogios?: Relogio[];
   irrigaNoite?: 'sim' | 'nao' | 'as_vezes';
   cultura?: string;
   areaHa?: number;
@@ -244,3 +244,19 @@ export const TRAFOS = [
   { v: 'outro', l: 'Outro' },
   { v: 'nao_sei', l: 'Não sei' },
 ] as const;
+
+export const TIPOS_CONTA = [
+  { v: 'rural', l: 'Rural comum' },
+  { v: 'irrigante', l: 'Irrigante (desconto à noite)' },
+  { v: 'demanda', l: 'Com demanda contratada' },
+  { v: 'comercial', l: 'Comercial ou industrial' },
+  { v: 'nao_sei', l: 'Não sei' },
+] as const;
+
+export interface Relogio {
+  /** Ex.: "Relógio da bomba de captação". */
+  descricao?: string;
+  trafo?: string;
+  trafoOutro?: number;
+  tipoConta?: string;
+}
